@@ -1,0 +1,48 @@
+{
+  "format": "Clean mono WAV, 48 kHz, 24-bit PCM. Two takes each. No music or effects. Written consent from the performer is required.",
+  "path": "voices/\u003Cactor\u003E/\u003Ccue\u003E.wav",
+  "cues": [
+    {
+      "cue": "ready",
+      "actor": "ellis",
+      "line": "Systems online. What shall we work on?",
+      "file": "ellis/ready.wav"
+    },
+    {
+      "cue": "unclear",
+      "actor": "ellis",
+      "line": "I missed the last part. Could you repeat it?",
+      "file": "ellis/unclear.wav"
+    },
+    {
+      "cue": "offline",
+      "actor": "ellis",
+      "line": "I\u2019m offline. Local commands still work.",
+      "file": "ellis/offline.wav"
+    },
+    {
+      "cue": "results",
+      "actor": "mira",
+      "line": "I\u2019ve put the sources on screen.",
+      "file": "mira/results.wav"
+    },
+    {
+      "cue": "approval",
+      "actor": "rowan",
+      "line": "Please review the action on screen.",
+      "file": "rowan/approval.wav"
+    },
+    {
+      "cue": "timer",
+      "actor": "rowan",
+      "line": "Time\u2019s up.",
+      "file": "rowan/timer.wav"
+    },
+    {
+      "cue": "cancelled",
+      "actor": "rowan",
+      "line": "Cancelled.",
+      "file": "rowan/cancelled.wav"
+    }
+  ]
+}

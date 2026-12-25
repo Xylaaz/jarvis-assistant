@@ -1,0 +1,27 @@
+# build output
+bin/
+obj/
+dist/
+.vs/
+.vscode/
+*.user
+
+# large files that belong in a GitHub Release
+*.zip
+*.onnx
+*.gguf
+/whisper/
+/brain/
+/natural/
+/runtime/
+
+# personal data: never commit
+settings.json
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.damaged
+jarvis-export*.json
+.env
+voices/**/*.wav

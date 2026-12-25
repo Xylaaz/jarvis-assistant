@@ -1,0 +1,60 @@
+{
+  "userName": "",
+  "voiceReplies": true,
+  "askFirst": false,
+  "chessLevel": "Medium",
+  "startupSpeech": false,
+  "privacyMode": false,
+  "reducedMotion": false,
+  "keepHistory": true,
+  "startWithWindows": false,
+  "closeToTray": true,
+  "quality": "auto",
+  "micEnabled": false,
+  "micDevice": "",
+  "wakeWord": false,
+  "editTranscript": false,
+  "hotkey": "Ctrl\u002BAlt\u002BSpace",
+  "speechModel": "auto",
+  "voiceSet": 0,
+  "naturalVoiceDeclined": false,
+  "ensemble": false,
+  "activeRole": "Ellis",
+  "voices": {
+    "Ellis": {
+      "provider": "natural",
+      "voiceId": "",
+      "language": "en-GB",
+      "wordsPerMinute": 145,
+      "pitch": -1,
+      "volume": 100
+    },
+    "Mira": {
+      "provider": "natural",
+      "voiceId": "",
+      "language": "en-US",
+      "wordsPerMinute": 155,
+      "pitch": 0,
+      "volume": 100
+    },
+    "Rowan": {
+      "provider": "natural",
+      "voiceId": "",
+      "language": "en-US",
+      "wordsPerMinute": 135,
+      "pitch": -2,
+      "volume": 100
+    }
+  },
+  "aiProvider": "builtin",
+  "aiSet": 0,
+  "builtInAiDeclined": false,
+  "aiUrl": "http://localhost:11434/v1",
+  "aiModel": "",
+  "allowRemote": false,
+  "shareMemories": false,
+  "apps": {},
+  "searchFolders": [],
+  "pluginsFolder": "",
+  "serverLog": ""
+}

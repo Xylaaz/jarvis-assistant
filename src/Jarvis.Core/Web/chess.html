@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chess with JARVIS</title>
+<style>
+:root{--bg:#020509;--cy:#23D9FF;--ice:#E6FAFF;--am:#FFB453;--dim:#8FB3C2;--ln:#1c3a48}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 40% 45%,#06202c,var(--bg) 62%);color:var(--ice);font:15px "Segoe UI",system-ui,sans-serif;display:flex;justify-content:center;align-items:center;gap:36px;padding:20px;flex-wrap:wrap}
+#b{--s:min(88vh,92vw,760px);width:var(--s);height:var(--s);display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border:1px solid var(--cy);box-shadow:0 0 44px #23d9ff33;user-select:none;touch-action:none}
+.q{position:relative;display:grid;place-items:center;border:0;padding:0;background:#16475a;cursor:pointer;font:inherit}.q.l{background:#a9cbd6}.q:focus-visible{outline:3px solid var(--am);outline-offset:-3px;z-index:2}
+.q.last{box-shadow:inset 0 0 0 100px #ffb45355}.q.sel{box-shadow:inset 0 0 0 100px #23d9ff77}.q.chk{box-shadow:inset 0 0 0 100px #ff4a4a88}
+.q.can:after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:#02050988}.q.can.has:after{width:88%;height:88%;background:none;border:5px solid #02050988}
+.p{font:calc(var(--s)/9.6)/1 "Segoe UI Symbol","DejaVu Sans",sans-serif;font-variant-emoji:text;color:#07141b;-webkit-text-stroke:1.2px #b8dbe6;paint-order:stroke fill;pointer-events:none}.p.w{color:#fff;-webkit-text-stroke:2.4px #07141b}
+.c{position:absolute;font-size:11px;font-weight:600;color:#0b2a37;opacity:.8}.q:not(.l) .c{color:#a9cbd6}.f{right:4px;bottom:2px}.r{left:4px;top:2px}
+aside{width:270px;display:flex;flex-direction:column;gap:14px}h1{font-size:22px;font-weight:600;margin:0}#st{min-height:44px;color:var(--ice);line-height:1.45}#st.am{color:var(--am)}
+#mv{height:240px;overflow:auto;border:1px solid var(--ln);border-radius:8px;padding:10px 14px;font:14px/1.9 Consolas,monospace;color:var(--dim);display:grid;grid-template-columns:34px 1fr 1fr;align-content:start}#mv b{color:var(--ice);font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap}aside button,select{background:#0a1822;color:var(--ice);border:1px solid var(--ln);border-radius:6px;padding:9px 13px;font:inherit;cursor:pointer}aside button:hover{border-color:var(--cy)}#new{background:var(--cy);color:#03141b;border-color:var(--cy);font-weight:600}p{margin:0;color:var(--dim);font-size:13px;line-height:1.5}
+</style></head><body><div id="b" aria-label="Chess board"></div>
+<aside><h1>Chess with JARVIS</h1><div id="st" role="status" aria-live="polite"></div><div id="mv"></div>
+<div class="row"><select id="side" aria-label="Your side"><option value="w">Play White</option><option value="b">Play Black</option></select><select id="lv" aria-label="Level"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div>
+<div class="row"><button id="new">New game</button><button id="undo">Take back</button><button id="res">Resign</button></div>
+<p>Click or drag a piece, or tell JARVIS your move: “knight to f3”, “e4”, “castle kingside”.</p></aside>
+<script>
+const G={p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚"},B=document.getElementById("b"),$=i=>document.getElementById(i);let S=null,sel=null,key="",err="",downAt=null;
+const nm=i=>"abcdefgh"[i%8]+(i>>3|0)*1+"" ,sqn=i=>"abcdefgh"[i%8]+((i>>3)+1);
+async function call(p,d){try{const r=await fetch(p,d?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}:{});return await r.json()}catch{return null}}
+function parse(f){const o=Array(64);let r=7,c=0;for(const x of f.split(" ")[0])x==="/"?(r--,c=0):x>"0"&&x<"9"?c+=+x:o[r*8+c++]=x;return o}
+function draw(){if(!S)return;const p=parse(S.fen),w=S.userWhite,turnW=S.fen.split(" ")[1]==="w";B.innerHTML="";
+for(let i=0;i<64;i++){const r=w?7-(i>>3):i>>3,c=w?i%8:7-i%8,s=r*8+c,e=document.createElement("button"),n=sqn(s),pc=p[s];e.className="q"+((r+c)%2?" l":"");e.dataset.s=n;e.setAttribute("aria-label",n+(pc?" "+(pc<"a"?"white ":"black ")+{p:"pawn",n:"knight",b:"bishop",r:"rook",q:"queen",k:"king"}[pc.toLowerCase()]:""));
+if(S.last&&(S.last.slice(0,2)===n||S.last.slice(2,4)===n))e.classList.add("last");if(sel===n)e.classList.add("sel");if(S.check&&pc===(turnW?"K":"k"))e.classList.add("chk");if(sel&&S.legal.some(m=>m.startsWith(sel+n)))e.classList.add("can",pc?"has":"x");
+if(pc)e.innerHTML='<span class="p '+(pc<"a"?"w":"")+'">'+G[pc.toLowerCase()]+"\uFE0E</span>";if(i>55)e.innerHTML+='<span class="c f">'+n[0]+"</span>";if(i%8===0)e.innerHTML+='<span class="c r">'+n[1]+"</span>";B.append(e)}
+let h="";S.moves.forEach((m,i)=>{if(i%2===0)h+="<span>"+(i/2+1)+".</span>";h+="<b>"+m+"</b>"});$("mv").innerHTML=h;$("mv").scrollTop=1e6;
+$("st").textContent=err||S.result||(!S.active?"Start a game when you’re ready.":S.thinking?"JARVIS is thinking…":S.legal.length?(S.check?"You’re in check. Your move.":"Your move."):"JARVIS to move.");$("st").className=err||S.result||S.check?"am":""}
+async function poll(){const s=await call("state");if(!s){$("st").textContent="JARVIS isn’t running. Open it to keep playing.";return}const k=JSON.stringify(s);if(k!==key){key=k;S=s;if(sel&&!s.legal.some(m=>m.startsWith(sel)))sel=null;draw()}}
+async function move(a,b){let m=S.legal.filter(x=>x.startsWith(a+b));if(!m.length)return false;let u=m[0];if(m.length>1){const q=(prompt("Promote to: q queen, r rook, b bishop, n knight","q")||"q").trim().toLowerCase()[0];u=a+b+("qrbn".includes(q)?q:"q")}sel=null;const r=await call("move",{uci:u});err=r&&r.error||"";key="";await poll();return true}
+B.addEventListener("pointerdown",e=>{const q=e.target.closest(".q");if(!q||!S)return;err="";downAt=q.dataset.s;if(sel&&sel!==downAt&&S.legal.some(m=>m.startsWith(sel+downAt))){move(sel,downAt);downAt=null;return}sel=S.legal.some(m=>m.startsWith(downAt))?(sel===downAt?null:downAt):null;draw();e.preventDefault()});
+addEventListener("pointerup",e=>{const q=document.elementFromPoint(e.clientX,e.clientY)?.closest?.(".q");if(q&&downAt&&sel===downAt&&q.dataset.s!==downAt)move(sel,q.dataset.s);downAt=null});
+B.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();const n=e.target.dataset.s;if(sel&&S.legal.some(m=>m.startsWith(sel+n)))move(sel,n);else{sel=S.legal.some(m=>m.startsWith(n))?n:null;draw()}B.querySelector('[data-s="'+n+'"]')?.focus()});
+$("new").onclick=async()=>{err="";sel=null;await call("new",{white:$("side").value==="w",level:$("lv").value});poll()};$("undo").onclick=async()=>{const r=await call("undo",{});err=r&&r.text!=="Taken back. Your move."?r.text:"";key="";poll()};$("res").onclick=async()=>{await call("resign",{});poll()};
+poll();setInterval(poll,300);
+</script></body></html>
